@@ -1,0 +1,30 @@
+# Arduino build output (Sketch > Export Compiled Binary)
+build/
+*.elf
+
+# Proteus backups and workspace files
+*.pdsbak
+*.workspace
+Last Loaded *.pdsprj
+*.DBK
+
+# Python / dashboard
+__pycache__/
+*.pyc
+.venv/
+venv/
+dashboard/*.db
+
+# Office lock files and OS junk
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor settings
+.vscode/
+.idea/
+
+# Local Claude notes (not part of the project)
+CLAUDE.md
+.claude/

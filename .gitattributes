@@ -1,0 +1,16 @@
+# Keep text files with LF in the repo; Windows checkouts get CRLF automatically
+* text=auto
+*.ino text
+*.h   text
+*.cpp text
+*.py  text
+*.md  text
+
+# Binary files
+*.xlsx   binary
+*.docx   binary
+*.pdf    binary
+*.pdsprj binary
+*.hex    binary
+*.png    binary
+*.jpg    binary

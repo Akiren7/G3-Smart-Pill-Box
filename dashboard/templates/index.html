@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>G3 Smart Pill Box - Caregiver Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>G3 Smart Pill Box</h1>
+      <p class="sub">Caregiver dashboard &middot; COM0454 Embedded Systems</p>
+    </div>
+    <div class="status-row">
+      <span id="conn" class="pill neutral">Connecting...</span>
+      <span id="link" class="pill neutral">Link: ?</span>
+      <span id="alarm" class="pill neutral">No alarm</span>
+    </div>
+    <div class="actions">
+      <button id="voiceBtn" class="primary">Enable voice</button>
+      <button id="syncBtn">Sync clock</button>
+      <button data-cmd="CMD STATUS">Status</button>
+      <button data-cmd="CMD RESET" title="All compartments back to LOCKED (for rehearsals)">Reset day</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <main>
+    <section class="cards" id="compartments"></section>
+
+    <section class="grid2">
+      <div class="panel">
+        <h2>Last measurement</h2>
+        <div class="vitals-now">
+          <div><span class="label">Heart rate</span><span id="hrNow" class="big">--</span><span class="unit">bpm</span></div>
+          <div><span class="label">SpO&#8322;</span><span id="spNow" class="big">--</span><span class="unit">%</span></div>
+        </div>
+        <p id="vitalsNote" class="note"></p>
+        <div class="chart-block">
+          <h3>Heart rate (bpm)</h3>
+          <svg id="hrChart" class="chart" viewBox="0 0 360 150" role="img" aria-label="Heart rate of the last measurements"></svg>
+        </div>
+        <div class="chart-block">
+          <h3>SpO&#8322; (%)</h3>
+          <svg id="spChart" class="chart" viewBox="0 0 360 150" role="img" aria-label="SpO2 of the last measurements"></svg>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Alerts</h2>
+        <ul id="alerts" class="list"></ul>
+        <h2>Weekly adherence</h2>
+        <table class="adherence">
+          <thead><tr><th>Day</th><th>Morning</th><th>Noon</th><th>Evening</th></tr></thead>
+          <tbody id="adherence"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Event log</h2>
+      <table class="log">
+        <thead><tr><th>Time</th><th>Event</th><th>Compartment</th><th>Details</th></tr></thead>
+        <tbody id="events"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
