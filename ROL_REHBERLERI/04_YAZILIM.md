@@ -41,7 +41,7 @@ Bu değerler kutu üzerinde, `02_KABLOLAMA.md`'deki test sketch'leriyle ölçül
 | Hasta LCD adresi (test sketch'i yazar, sadece not için) | 0x____ |
 | İstasyon LCD adresi | 0x____ |
 
-**LDR notu:** Ana kod açılışta her bölmenin "kapalı" değerini kendisi ölçer. Kapak açık sayılması için değer bu kapalı değerin **60 üstüne** çıkmalı, kapalı sayılması için 30 üstünün altına inmeli. Bu yüzden **Hasta Ünitesi açılırken (reset, USB takma) 3 kapak da kapalı olmalı.** Tablodaki değerler, açık/kapalı farkının yeterli olup olmadığını görmek için (en az ~100 fark olmalı). Ana kod yüklüyken de bakabilirsiniz: Hasta'nın Serial Monitor'üne `CMD STATUS` yazın, her bölmenin anlık LDR değerini ve kalibre edilen kapalı değeri yazar.
+**LDR notu:** Ana kod açılışta ve her `CMD RESET` ("Reset day") komutunda her bölmenin "kapalı" değerini kendisi ölçer. Kapak açık sayılması için değer bu kapalı değerin **Sabah 120 / Öğle 100 / Akşam 150 üstüne** çıkmalı, kapalı sayılması için 70 / 60 / 80 üstünün altına inmeli (`config.h`'de `LDR_OPEN_DELTA` / `LDR_CLOSE_DELTA`, 5 Aralık'ta gerçek kutuda tavan ışığı altında ölçülerek seçildi). Kod her değerlendirmede 50 ms boyunca alınan okumaların ortalamasını kullanır, çünkü tavan ışıkları saniyede 100 kez titrer ve tek okuma ±30 sapabilir. Kapalı değer, kısa gölge ve bastırmalarla düşmez, sadece çok yavaş takip eder. Bu yüzden **Hasta Ünitesi açılırken (reset, USB takma) ve "Reset day"e basarken 3 kapak da kapalı olmalı.** Oda ışığı değiştiyse (ışık açıldı/kapandı) "Reset day" ile yeniden ölçtürün. Kilitli bir kapak **1 sn** boyunca açık görünürse zorla açma (TAMPER) sayılır, kısa gölgeler sayılmaz. Tablodaki değerler, açık/kapalı farkının yeterli olup olmadığını görmek için (en az ~100 fark olmalı). Ana kod yüklüyken de bakabilirsiniz: Hasta'nın Serial Monitor'üne `CMD STATUS` yazın, her bölmenin anlık LDR değerini ve kalibre edilen kapalı değeri yazar.
 
 ## Adım 3 – `config.h` ayarları (10 dk)
 
@@ -106,7 +106,7 @@ Panel olmadan da her şey Serial Monitor'den denenebilir.
 | `CMD UNLOCK <1-3>` | Uzaktan kilit açma, sadece MISSED olan bölmede çalışır. Değilse `dose is not missed` hatası |
 | `CMD SCHED <1-3> <SS:DD>` | Doz saatini değiştirir, ör. `CMD SCHED 1 08:00`. EEPROM'a yazılır |
 | `CMD STATUS` | `STATUS` satırı döner: bağlantı, 3 durum, 3 doz saati, alarmlar |
-| `CMD RESET` | Günü sıfırlar: 3 bölme LOCKED (prova için) |
+| `CMD RESET` | Günü sıfırlar: 3 bölme LOCKED ve LDR'ler yeniden kalibre edilir, kapaklar kapalı olmalı (prova için) |
 
 Her komuta `{"type":"CMD_OK"}` ya da `{"type":"CMD_ERR","reason":"..."}` döner. Bağlantı yokken `TIME` dışındaki komutlar `link lost` hatası verir.
 
@@ -135,7 +135,7 @@ Panel İngilizce (rapor ve sunum İngilizce). Donanım yokken de denenebilir: `p
 | Kartta saat kutusu + **"Save time"** | O bölmenin doz saatini değiştirir (`CMD SCHED`) |
 | Kartta **"Remote unlock"** | Sadece bölme `Missed` iken aktif. İstasyondaki UNLOCK butonuyla aynı |
 | **"Status"** | İstasyondan durum ister, kartları tazeler |
-| **"Reset day"** | 3 bölmeyi LOCKED yapar (`CMD RESET`). Her prova turundan önce basın |
+| **"Reset day"** | 3 bölmeyi LOCKED yapar ve LDR'leri o anki oda ışığına göre yeniden ölçer (`CMD RESET`). Kapaklar kapalıyken, her prova turundan önce basın |
 | **Last measurement** | Son ölçülen nabız ve SpO₂, altında son ölçümlerin iki grafiği (kesikli kırmızı çizgi alarm sınırı) |
 | **Alerts** | MISSED, VITAL, TAMPER, LINK LOST uyarıları. İstasyonda ACK'e basılınca soluklaşır |
 | **Weekly adherence** | Son 7 günün her bölmesi: taken / late / missed |
