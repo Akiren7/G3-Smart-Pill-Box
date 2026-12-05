@@ -223,7 +223,7 @@ M adımına alternatif: potu değiştirmek yerine ölçüm sırasında SpO₂ an
 | Yazıyorum ama tepki yok | Terminale tıkladınız mı? TXD → D0 bağlı mı? Satır `CMD` ile başlamalı. Büyük/küçük harf fark etmez |
 | LCD boş | A0–A2 POWER'da mı? SDA/SCL'de 4,7 kΩ pull-up var mı? P0–P7 sırası doğru mu? Olmazsa paralel LCD'li bir istasyon hex'i derlenebilir (`03_PROTEUS.md` Adım 5'teki yedek yol) |
 | Servo dönmüyor | Kontrol ucu doğru pinde mi? Pulse ayarları yapıldı mı? Kod servoya her harekette sadece 0,7 sn sinyal gönderiyor, servo sonra son açısında kalıyor. Bu normal |
-| Kapak açıldı ama hiçbir şey olmuyor | Hasta terminalinde `CMD STATUS` ile LDR değerlerine bakın. Işığı daha çok artırın: açık sayılması için kapalı değerin 60 üstüne çıkması gerekiyor |
+| Kapak açıldı ama hiçbir şey olmuyor | Hasta terminalinde `CMD STATUS` ile LDR değerlerine bakın. Işığı daha çok artırın: açık sayılması için kapalı değerin 100–150 üstüne çıkması gerekiyor (`config.h`'de `LDR_OPEN_DELTA`) |
 | Ölçüm başlamıyor | Parmak anahtarı 5 sn (simülasyon zamanı) kapalı kalmalı, kapak da açık olmalı |
 | İstasyonda sürekli `LINK LOST` | Link anahtarı açık mı? Etiketler (`LINK_P2S`, `LINK_S2P`) doğru pinlerde mi? Hex'ler doğru Arduino'larda mı? |
 | Simülasyon çok yavaş | İki mikrodenetleyici ile normal. Süreler simülasyon saatine göre işler |

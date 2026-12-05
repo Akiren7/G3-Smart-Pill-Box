@@ -16,7 +16,9 @@
 //     +-------- (next day) -- TAKEN / TAKEN_LATE (locked again)
 //
 // - Lid closed in OPENED without a finger: TAKEN with "not measured" vitals.
-// - A locked lid that becomes bright (opened by force) -> TAMPER event.
+// - A locked lid that stays bright for 1 s (opened by force) -> TAMPER event.
+// - A lid that already looks open when the dose starts must be closed first
+//   (too much light in the compartment must not start the intake by itself).
 // - States are saved in EEPROM. After a restart DUE/LATE_WINDOW become
 //   MISSED and OPENED/MEASURING become TAKEN, so a dose is never given twice.
 // =============================================================================

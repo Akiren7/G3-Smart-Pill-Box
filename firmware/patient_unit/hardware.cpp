@@ -69,37 +69,56 @@ namespace {
   int16_t  ldrBase16[NUM_COMPARTMENTS];   // baseline x16 (fixed point, for slow tracking)
   bool     lidOpen[NUM_COMPARTMENTS];
   uint32_t changeSince[NUM_COMPARTMENTS]; // when the reading started to disagree with lidOpen
+  uint32_t ldrSum[NUM_COMPARTMENTS];      // samples added up since the last evaluation
+  uint8_t  ldrCount = 0;
+  uint32_t lastSampleUs = 0;
   uint32_t lastLdrRead = 0;
   uint32_t lastBaseTrack = 0;
 }
 
+// Room lights on the mains flicker 100 times per second, so one single reading
+// can be about 30 off. The code therefore averages many readings spread over
+// several flicker periods.
 namespace Lids {
   void calibrate() {
+    uint32_t sum[NUM_COMPARTMENTS] = {0, 0, 0};
+    for (uint8_t k = 0; k < 32; k++) {   // 32 readings 1 ms apart = about 3 flicker periods
+      for (uint8_t i = 0; i < NUM_COMPARTMENTS; i++) sum[i] += analogRead(LDR_PINS[i]);
+      delay(1);                          // only here (start-up / Reset day), never in the loop
+    }
     for (uint8_t i = 0; i < NUM_COMPARTMENTS; i++) {
-      long sum = 0;
-      for (uint8_t k = 0; k < 16; k++) sum += analogRead(LDR_PINS[i]);
-      ldrBase16[i] = (int16_t)sum;        // sum of 16 readings = average x16
-      ldrRaw[i] = sum / 16;
+      ldrBase16[i] = (int16_t)(sum[i] / 2);   // average x16 = sum / 32 * 16
+      ldrRaw[i] = sum[i] / 32;
       lidOpen[i] = false;
       changeSince[i] = 0;
+      ldrSum[i] = 0;
     }
+    ldrCount = 0;
   }
 
   void update() {
+    uint32_t us = micros();
+    if (us - lastSampleUs >= LDR_SAMPLE_US) {   // collect one sample of each LDR
+      lastSampleUs = us;
+      for (uint8_t i = 0; i < NUM_COMPARTMENTS; i++) ldrSum[i] += analogRead(LDR_PINS[i]);
+      ldrCount++;
+    }
+
     uint32_t now = millis();
-    if (now - lastLdrRead < LDR_READ_MS) return;
+    if (now - lastLdrRead < LDR_READ_MS || ldrCount == 0) return;
     lastLdrRead = now;
 
     bool trackBase = (now - lastBaseTrack >= 1000);   // follow slow light changes once per second
     if (trackBase) lastBaseTrack = now;
 
     for (uint8_t i = 0; i < NUM_COMPARTMENTS; i++) {
-      int16_t v = analogRead(LDR_PINS[i]);
+      int16_t v = ldrSum[i] / ldrCount;        // average of the last LDR_READ_MS
+      ldrSum[i] = 0;
       ldrRaw[i] = v;
       int16_t base = ldrBase16[i] / 16;
 
       // Hysteresis: different limits for "becomes open" and "becomes closed"
-      bool looksOpen = lidOpen[i] ? (v > base + LDR_CLOSE_DELTA) : (v > base + LDR_OPEN_DELTA);
+      bool looksOpen = lidOpen[i] ? (v > base + LDR_CLOSE_DELTA[i]) : (v > base + LDR_OPEN_DELTA[i]);
 
       if (looksOpen != lidOpen[i]) {
         if (changeSince[i] == 0) changeSince[i] = now;
@@ -111,11 +130,17 @@ namespace Lids {
         changeSince[i] = 0;
       }
 
-      // While closed, let the baseline follow slow changes of the room light
+      // While closed, let the baseline follow slow changes of the room light.
+      // Up quickly (about 1/16 per second), down very slowly (1/256 per second):
+      // a hand pressing the lid or a person's shadow makes the compartment
+      // darker for a few seconds, and the normal closed value must not look
+      // "open" afterwards.
       if (trackBase && !lidOpen[i] && !looksOpen) {
-        ldrBase16[i] += (v * 16 - ldrBase16[i]) / 16;
+        int16_t diff16 = v * 16 - ldrBase16[i];
+        ldrBase16[i] += (diff16 > 0) ? diff16 / 16 : diff16 / 256;
       }
     }
+    ldrCount = 0;
   }
 
   bool isOpen(uint8_t i)  { return lidOpen[i]; }

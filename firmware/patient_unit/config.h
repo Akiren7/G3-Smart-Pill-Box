@@ -58,13 +58,23 @@ const uint16_t SERVO_MOVE_MS  = 700;   // power the servo this long, then releas
 const uint16_t SERVO_STAGGER_MS = 400; // at start-up move the servos one after another
 
 // ---------------------------------------------------------------------------
-// Lid sensors (LDR). At start-up the code measures each compartment with the
-// lid CLOSED (baseline). Lid open = reading above baseline + LDR_OPEN_DELTA.
+// Lid sensors (LDR). At start-up, and again with CMD RESET ("Reset day"), the
+// code measures each compartment with the lid CLOSED (baseline).
+// Lid open = reading above baseline + LDR_OPEN_DELTA.
+// Tuning: type CMD STATUS in the patient's Serial Monitor. It prints
+// "LDR <now> (closed <baseline>)". Note the largest (now - closed) with the
+// lids closed (room light, shadows) and the smallest one with a lid open, and
+// pick LDR_OPEN_DELTA between them. Larger = less sensitive.
 // ---------------------------------------------------------------------------
-const int16_t  LDR_OPEN_DELTA  = 60;   // brighter than baseline by this much -> open
-const int16_t  LDR_CLOSE_DELTA = 30;   // back below baseline + this -> closed (hysteresis)
+// Measured on the real box (5 Dec, room ceiling light on, averaged readings):
+//   lid open minus closed: Morning ~280, Noon ~175, Evening ~475
+//   closed lid moves by up to ~+50 (how the lid sits, shadows, a neighbour lid open)
+const int16_t  LDR_OPEN_DELTA[3]  = {120, 100, 150};   // brighter than baseline by this much -> open
+const int16_t  LDR_CLOSE_DELTA[3] = {70, 60, 80};      // back below baseline + this -> closed (hysteresis)
 const uint16_t LDR_STABLE_MS   = 200;  // a change must last this long (debounce)
-const uint16_t LDR_READ_MS     = 50;   // read the LDRs every 50 ms
+const uint16_t LDR_READ_MS     = 50;   // evaluate the LDRs every 50 ms ...
+const uint16_t LDR_SAMPLE_US   = 2500; // ... with the average of samples taken every 2.5 ms
+                                       // (room lights flicker at 100 Hz, one reading is not enough)
 
 // ---------------------------------------------------------------------------
 // Dose timing
@@ -79,6 +89,7 @@ const uint32_t LATE_WINDOW_MS = 15UL * 60000UL;   // 15 minutes
 const uint32_t DUE_REMINDER_MS = 20000UL;   // repeat the reminder beeps while due
 const uint16_t LOCK_DELAY_MS   = 1000;      // lid closed this long -> lock it
 const uint16_t TAMPER_GRACE_MS = 2000;      // ignore the LDR right after locking
+const uint16_t TAMPER_CONFIRM_MS = 1000;    // a locked lid must look open this long -> TAMPER (shadows are shorter)
 
 // Default dose times (used until the dashboard sends new ones)
 const uint8_t DEFAULT_HOUR[3]   = {8, 13, 20};

@@ -25,6 +25,7 @@
 //
 // Rules: no delay() in the main loop, no String objects, texts in flash (F()).
 // IMPORTANT: start the unit with all three lids CLOSED (LDR calibration).
+// CMD RESET ("Reset day") calibrates again, also with the lids closed.
 // =============================================================================
 #include "config.h"
 #include "protocol.h"
@@ -53,6 +54,17 @@ void sendHeartbeat() {
   m.timestamp = Schedule::now();          // 0 tells the station that our clock is not set
   Link::sendOnce(m);
   digitalWrite(STATUS_LED_PIN, !digitalRead(STATUS_LED_PIN));   // blink the on-board LED
+}
+
+// Measures the closed-lid brightness again and prints it (lids must be closed)
+void calibrateLids() {
+  Lids::calibrate();
+  for (uint8_t i = 0; i < NUM_COMPARTMENTS; i++) {
+    Serial.print(F("[LDR] "));
+    Serial.print(compartmentName(i));
+    Serial.print(F(" closed value = "));
+    Serial.println(Lids::baseline(i));
+  }
 }
 
 // Dose time of compartment i (so the station and the dashboard know the schedule)
@@ -105,6 +117,7 @@ void handleCommand(const Message& m) {
       for (uint8_t i = 0; i < NUM_COMPARTMENTS; i++) sendSchedule(i);
       break;
     case CMD_RESET_DAY:
+      calibrateLids();      // "Reset day" is pressed with the lids closed: learn the room light again
       Doses::resetDay();
       sendHeartbeat();
       break;
@@ -162,17 +175,11 @@ void setup() {
   Vitals::begin();
   Audio::begin();
   Display::begin();
-  Lids::calibrate();       // lids must be closed now
+  calibrateLids();         // lids must be closed now
   Locks::begin();          // lock all lids
   Doses::begin();          // restore the dose states
   Link::begin(onLinkMessage);
 
-  for (uint8_t i = 0; i < NUM_COMPARTMENTS; i++) {
-    Serial.print(F("[LDR] "));
-    Serial.print(compartmentName(i));
-    Serial.print(F(" closed value = "));
-    Serial.println(Lids::baseline(i));
-  }
   Serial.println(F("Type CMD STATUS, CMD DEMO 1, CMD UNLOCK 1, CMD TIME <unix> ..."));
 }
 
